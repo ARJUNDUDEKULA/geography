@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APPSC Mock Test - Geography</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f8; }
+        
+        /* Start Screen Styles */
+        #start-section { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .start-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 800px; width: 100%; border-top: 5px solid #1a237e; }
+        .start-card h1 { margin-top: 0; color: #1a237e; text-align: center; }
+        .test-details { background: #e8eaf6; padding: 20px; border-radius: 8px; margin: 25px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 1.1rem; border: 1px solid #c5cae9; }
+        .test-details p { margin: 0; color: #333; }
+        .instructions { background: #fff; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 30px; }
+        .instructions h3 { margin-top: 0; color: #d32f2f; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .instructions ul { margin-bottom: 0; color: #555; line-height: 1.8; padding-left: 20px; }
+        .start-btn-container { text-align: center; }
+        .btn-start { background: #2e7d32; color: white; padding: 15px 40px; font-size: 1.2rem; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(46, 125, 50, 0.3); }
+        .btn-start:hover { background: #1b5e20; transform: translateY(-2px); }
+
+        /* Header & Quiz Layout */
+        #quiz-section { display: none; } /* Hidden initially */
+        header { background-color: #1a237e; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .test-title { margin: 0; font-size: 1.2rem; }
+        .timer { font-size: 1.2rem; font-weight: bold; background: #d32f2f; padding: 5px 15px; border-radius: 5px; }
+        
+        .container { display: flex; height: calc(100vh - 60px); max-width: 1400px; margin: 0 auto; }
+        .main-content { flex: 3; display: flex; flex-direction: column; background: white; margin: 10px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .sidebar { flex: 1; background: white; margin: 10px 10px 10px 0; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        /* Question Area */
+        .question-header { border-bottom: 1px solid #eee; padding: 15px 20px; font-weight: bold; font-size: 1.1rem; color: #333; display: flex; justify-content: space-between; }
+        .question-body { padding: 20px; flex-grow: 1; overflow-y: auto; font-size: 1.1rem; line-height: 1.6; }
+        .option { display: flex; align-items: center; margin-bottom: 15px; padding: 10px 15px; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+        .option:hover { background: #e8eaf6; border-color: #3f51b5; }
+        .option input { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+        .option.selected { background: #e8eaf6; border-color: #3f51b5; font-weight: bold; }
+        
+        /* Buttons */
+        .footer { padding: 15px 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between; background: #fafafa; border-radius: 0 0 8px 8px; }
+        button { padding: 10px 20px; border: none; border-radius: 5px; font-size: 1rem; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-clear { background: #fff; border: 1px solid #ccc; color: #333; }
+        .btn-clear:hover { background: #f0f0f0; }
+        .btn-next { background: #1976d2; color: white; }
+        .btn-next:hover { background: #1565c0; }
+        .btn-submit { background: #d32f2f; color: white; width: 100%; margin-top: 15px; padding: 12px; }
+        .btn-submit:hover { background: #b71c1c; }
+
+        /* Palette */
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 20px; }
+        .q-box { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; border: 1px solid #ccc; font-weight: bold; background: #fff; }
+        .q-box.answered { background: #4caf50; color: white; border-color: #4caf50; }
+        .q-box.not-answered { background: #f44336; color: white; border-color: #f44336; }
+        .q-box.active { box-shadow: 0 0 0 3px #2196f3; }
+        
+        .palette-legend { margin-top: auto; font-size: 0.9rem; border-top: 1px solid #eee; padding-top: 15px; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 5px; }
+        .legend-color { width: 15px; height: 15px; border-radius: 3px; margin-right: 10px; }
+
+        /* Review Section */
+        #review-section { display: none; max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .score-card { text-align: center; margin-bottom: 30px; padding: 20px; background: #e3f2fd; border-radius: 8px; border: 2px solid #2196f3; }
+        .review-q-block { border: 1px solid #e0e0e0; margin-bottom: 25px; border-radius: 8px; overflow: hidden; }
+        .review-q-header { background: #f5f5f5; padding: 15px; font-weight: bold; border-bottom: 1px solid #e0e0e0; }
+        .review-options { padding: 15px; }
+        .rev-opt { padding: 10px; margin-bottom: 8px; border-radius: 5px; border: 1px solid #ccc; }
+        .rev-opt.correct { background: #c8e6c9; border-color: #2e7d32; font-weight: bold; color: #1b5e20; }
+        .rev-opt.wrong { background: #ffcdd2; border-color: #c62828; color: #b71c1c; text-decoration: line-through; }
+        .explanation { background: #fff3e0; padding: 15px; border-top: 1px solid #ffe0b2; color: #e65100; font-size: 0.95rem; line-height: 1.5; }
+
+    </style>
+</head>
+<body>
+
+    <!-- START SCREEN INTERFACE -->
+    <div id="start-section">
+        <div class="start-card">
+            <h1>APPSC Mock Test</h1>
+            
+            <div class="test-details">
+                <p><strong>Subject:</strong> Geography</p>
+                <p><strong>Topic:</strong> Trans Himalayas</p>
+                <p><strong>Total Questions:</strong> 20</p>
+                <p><strong>Duration:</strong> 20 Minutes</p>
+            </div>
+
+            <div class="instructions">
+                <h3>Please read the following instructions carefully:</h3>
+                <ul>
+                    <li>The clock will be set at the server. The countdown timer in the top right corner will display the remaining time available for you to complete the test.</li>
+                    <li>When the timer reaches zero, the examination will end by itself. You will not be required to end or submit your examination.</li>
+                    <li>The Question Palette displayed on the right side of the screen will show the status of each question (Answered, Not Answered, Not Visited).</li>
+                    <li>Click on the <b>Save & Next</b> button to save your answer for the current question and go to the next question.</li>
+                    <li>You can click on the <b>Submit Test</b> button at any time to finish the exam and view your detailed review and score.</li>
+                </ul>
+            </div>
+
+            <div class="start-btn-container">
+                <button class="btn-start" onclick="startTest()">Start Test Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ INTERFACE -->
+    <div id="quiz-section">
+        <header>
+            <h2 class="test-title">Subject: Geography | Topic: Trans Himalayas</h2>
+            <div class="timer" id="timer">Time Left: 20:00</div>
+        </header>
+        
+        <div class="container">
+            <!-- Left Side: Question Area -->
+            <div class="main-content">
+                <div class="question-header">
+                    <span>Question <span id="q-num">1</span> of 20</span>
+                    <span style="color: #2e7d32;">Marks: +1, -0</span>
+                </div>
+                <div class="question-body">
+                    <p id="q-text" style="font-weight: 600; font-size: 1.15rem;"></p>
+                    <div id="options-container">
+                        <!-- Options will be injected here -->
+                    </div>
+                </div>
+                <div class="footer">
+                    <button class="btn-clear" onclick="clearSelection()">Clear Response</button>
+                    <button class="btn-next" onclick="saveAndNext()">Save & Next</button>
+                </div>
+            </div>
+
+            <!-- Right Side: Palette -->
+            <div class="sidebar">
+                <h3 style="margin-top: 0; text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px;">Question Palette</h3>
+                <div class="palette-grid" id="palette">
+                    <!-- Palette boxes injected here -->
+                </div>
+                <button class="btn-submit" onclick="manualSubmit()">Submit Test</button>
+                
+                <div class="palette-legend">
+                    <div class="legend-item"><div class="legend-color" style="background: #4caf50;"></div> Answered</div>
+                    <div class="legend-item"><div class="legend-color" style="background: #f44336;"></div> Not Answered / Visited</div>
+                    <div class="legend-item"><div class="legend-color" style="background: #fff; border: 1px solid #ccc;"></div> Not Visited</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVIEW INTERFACE -->
+    <div id="review-section">
+        <div class="score-card">
+            <h1 style="margin:0 0 10px 0; color: #1565c0;">Test Submitted Successfully!</h1>
+            <h2 style="margin:0;">Your Score: <span id="final-score" style="color: #2e7d32; font-size: 2.5rem;">0</span> / 20</h2>
+            <p id="score-details" style="margin-top: 15px; font-size: 1.2rem; font-weight: bold;"></p>
+        </div>
+        <h2 style="border-bottom: 2px solid #ccc; padding-bottom: 10px;">Detailed Solutions</h2>
+        <div id="review-container">
+            <!-- Review Questions Injected Here -->
+        </div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn-next" style="width: auto; padding: 12px 40px; font-size: 1.1rem;" onclick="location.reload()">Back to Home / Retake Test</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "1. Which of the following ranges is NOT a part of the Trans-Himalayan mountain system?",
+                options: ["Karakoram Range", "Zanskar Range", "Ladakh Range", "Dhauladhar Range"],
+                ans: 3,
+                exp: "The Dhauladhar Range is a part of the Lesser Himalayas (Middle Himalayas), situated primarily in Himachal Pradesh, and is not part of the Trans-Himalayan system. The Karakoram, Ladakh, and Zanskar ranges make up the core of the Trans-Himalayas."
+            },
+            {
+                q: "2. The river Indus flows between which two mountain ranges?",
+                options: ["Karakoram and Ladakh", "Ladakh and Zanskar", "Zanskar and Great Himalayas", "Great Himalayas and Pir Panjal"],
+                ans: 1,
+                exp: "The Indus River cuts a deep gorge as it flows northwestward, acting as a natural geographical divider between the Ladakh Range to its north and the Zanskar Range to its south."
+            },
+            {
+                q: "3. In ancient Indian texts, which mountain range was referred to as 'Krishnagiri' (Black Mountains)?",
+                options: ["Zanskar", "Ladakh", "Karakoram", "Kailash"],
+                ans: 2,
+                exp: "The Karakoram range was known as Krishnagiri in ancient Puranic literature due to its dark, formidable rocky peaks."
+            },
+            {
+                q: "4. Arrange the following mountain ranges from North to South:\n1. Zanskar\n2. Karakoram\n3. Ladakh\n4. Pir Panjal",
+                options: ["2, 3, 1, 4", "2, 1, 3, 4", "3, 2, 1, 4", "1, 2, 3, 4"],
+                ans: 0,
+                exp: "Moving from north to south, the geographical order is the Karakoram Range, followed by the Ladakh Range, then the Zanskar Range, and finally the Pir Panjal Range (Lesser Himalayas) further south."
+            },
+            {
+                q: "5. The famous Mount Kailash, located in Tibet, is geologically considered an eastern extension of which Trans-Himalayan range?",
+                options: ["Karakoram Range", "Zanskar Range", "Ladakh Range", "Great Himalayan Range"],
+                ans: 2,
+                exp: "Geologists consider the Kailash Range (Gangdisê Mountains) in Tibet to be the direct, continuous eastern extension of the Ladakh Range."
+            },
+            {
+                q: "6. Which major tectonic feature separates the Trans-Himalayas from the Great Himalayas?",
+                options: ["Main Central Thrust (MCT)", "Main Boundary Fault (MBF)", "Indus-Tsangpo Suture Zone (ITSZ)", "Himalayan Frontal Fault (HFF)"],
+                ans: 2,
+                exp: "The ITSZ is a major fault line representing the collision zone of the Indian and Eurasian plates. It effectively divides the Trans-Himalayas (edge of the Tibetan plateau) from the Great Himalayas."
+            },
+            {
+                q: "7. The Siachen Glacier, the longest glacier in the Karakoram, is located in which river valley?",
+                options: ["Gilgit Valley", "Nubra Valley", "Hunza Valley", "Zanskar Valley"],
+                ans: 1,
+                exp: "The melting waters of the Siachen Glacier feed the Nubra River. This river flows through the Nubra Valley before eventually joining the Shyok River."
+            },
+            {
+                q: "8. Which of the following peaks is the highest point of the Zanskar Range?",
+                options: ["Mount Kamet", "Mount Rakaposhi", "Nanga Parbat", "Stok Kangri"],
+                ans: 0,
+                exp: "Standing at 7,756 meters (25,446 ft) on the border of Uttarakhand and Tibet, Mount Kamet is the highest peak in the Zanskar range."
+            },
+            {
+                q: "9. The Baltoro and Biafo are examples of what geological feature found abundantly in the Karakoram range?",
+                options: ["High altitude freshwater lakes", "Mountain Passes", "Glaciers", "Cold desert plateaus"],
+                ans: 2,
+                exp: "Baltoro, Biafo, and Hispar are massive, slow-moving rivers of ice, ranking among the longest non-polar glaciers in the world."
+            },
+            {
+                q: "10. The Trans-Himalayan region is largely characterized as a 'Cold Desert'. Which geographical factor is primarily responsible for this?",
+                options: ["Its extreme high latitude near the Arctic circle.", "It lies in the rain-shadow area of the Great Himalayas.", "The presence of dense, impenetrable coniferous forests.", "Constant cold winds from the Mediterranean Sea."],
+                ans: 1,
+                exp: "The towering peaks of the Great Himalayas block the moisture-laden southwest monsoon winds. This creates a severe rain-shadow effect over the Trans-Himalayas, depriving it of rainfall."
+            },
+            {
+                q: "11. Which of the following high-altitude passes connects Leh with the Nubra Valley, crossing the Ladakh Range?",
+                options: ["Zoji La", "Khardung La", "Bara Lacha La", "Shipki La"],
+                ans: 1,
+                exp: "Khardung La is a strategically crucial pass on the Ladakh Range. It serves as the gateway to the Shyok and Nubra valleys and is maintained by the Border Roads Organisation (BRO)."
+            },
+            {
+                q: "12. Mount K2 (Godwin Austen), the second-highest peak in the world, is located in which sub-range of the Trans-Himalayas?",
+                options: ["Zanskar Range", "Ladakh Range", "Karakoram Range", "Kailash Range"],
+                ans: 2,
+                exp: "Mount K2 (8,611 meters) is the highest point of the Karakoram Range and the highest peak in the Pakistan-occupied Kashmir (PoK) region of Gilgit-Baltistan."
+            },
+            {
+                q: "13. The Kailash Range is renowned as the source of several major Asian rivers. Which group originates near Mount Kailash?",
+                options: ["Indus, Sutlej, Brahmaputra", "Ganga, Yamuna, Saraswati", "Jhelum, Chenab, Ravi", "Beas, Ravi, Sutlej"],
+                ans: 0,
+                exp: "The region around Mount Kailash and Lake Manasarovar is a major hydrological hub. The Indus flows west, the Brahmaputra (Yarlung Tsangpo) flows east, and the Sutlej flows west-southwest."
+            },
+            {
+                q: "14. The Aksai Chin region is primarily associated with the eastern extension of which mountain range?",
+                options: ["Zanskar Range", "Pir Panjal Range", "Karakoram Range", "Dhauladhar Range"],
+                ans: 2,
+                exp: "Aksai Chin is a vast high-altitude desert consisting of salt pans and minor mountains. Geographically, it is considered the easternmost part of the Karakoram system."
+            },
+            {
+                q: "15. The Trans-Himalayan region is primarily composed of which type of rocks?",
+                options: ["Ancient crystalline rocks like granite", "Highly compressed metamorphic rocks", "Marine sedimentary rocks of the Tethys Sea", "Recent volcanic basaltic rocks"],
+                ans: 2,
+                exp: "The Trans-Himalayas (often called the Tethys Himalayas) are predominantly formed from highly fossiliferous marine sedimentary rocks laid down in the ancient Tethys Sea."
+            },
+            {
+                q: "16. The Shyok River originates from which glacier in the Trans-Himalayan region?",
+                options: ["Gangotri Glacier", "Rimo Glacier", "Zemu Glacier", "Pindari Glacier"],
+                ans: 1,
+                exp: "The Shyok River originates from the Rimo Glacier, one of the tongues of the Siachen Glacier system in the Karakoram Range."
+            },
+            {
+                q: "17. Which among the following is NOT a glacier located in the Karakoram?",
+                options: ["Hispar", "Batura", "Milam", "Biafo"],
+                ans: 2,
+                exp: "Milam Glacier is located in the Kumaon Himalayas of Pithoragarh district, Uttarakhand. Hispar, Batura, and Biafo are all massive glaciers in the Karakoram."
+            },
+            {
+                q: "18. The local Tibetan and Balti name for Mount K2 is 'Chogori'. What does it translate to?",
+                options: ["The Black Mountain", "The Large Mountain (King of Mountains)", "The Shining Wall", "Goddess Mother of the World"],
+                ans: 1,
+                exp: "In the local Balti language, 'Chhogo' means big and 'Ri' means mountain. Hence, Chogori means The Large Mountain."
+            },
+            {
+                q: "19. Which semi-nomadic pastoral tribe inhabits the Changtang plateau in the Ladakh region?",
+                options: ["Gaddis", "Bakarwals", "Changpas", "Tharus"],
+                ans: 2,
+                exp: "The Changpa (or Champa) are a semi-nomadic Tibetan people found mainly in the Changtang in Ladakh. They are famous for rearing the Changthangi goats, which yield Pashmina wool."
+            },
+            {
+                q: "20. The famous Pangong Tso lake lies in a basin between which two mountain ranges?",
+                options: ["Karakoram and Ladakh ranges", "Ladakh and Zanskar ranges", "Zanskar and Great Himalayan ranges", "Strictly within Karakoram range"],
+                ans: 0,
+                exp: "Pangong Tso is an endorheic basin situated in the high-altitude region between the Karakoram Range to the north and the Ladakh Range to the south."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let visited = new Array(quizData.length).fill(false);
+        let timerInterval;
+        let timeLeft = 20 * 60; // 20 Minutes
+
+        // Run when page loads
+        window.onload = function() {
+            renderPalette(); // Prepare palette in background
+        };
+
+        // Start Test Function
+        function startTest() {
+            // Hide start screen, show quiz
+            document.getElementById('start-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'block';
+            
+            loadQuestion(0);
+
+            // Start Timer
+            const timerEl = document.getElementById("timer");
+            timerInterval = setInterval(() => {
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmitTest();
+                } else {
+                    let m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                    let s = (timeLeft % 60).toString().padStart(2, '0');
+                    timerEl.innerText = `Time Left: ${m}:${s}`;
+                    
+                    // Alert red when less than 2 minutes
+                    if(timeLeft <= 120) {
+                        timerEl.style.background = "#b71c1c";
+                        timerEl.style.animation = "blink 1s infinite";
+                    }
+                    timeLeft--;
+                }
+            }, 1000);
+        }
+
+        function loadQuestion(index) {
+            currentQIndex = index;
+            visited[index] = true;
+            
+            document.getElementById("q-num").innerText = index + 1;
+            
+            // Format question text handling line breaks
+            let qTextFormat = quizData[index].q.replace(/\n/g, '<br>');
+            document.getElementById("q-text").innerHTML = qTextFormat;
+            
+            const optsContainer = document.getElementById("options-container");
+            optsContainer.innerHTML = "";
+            
+            quizData[index].options.forEach((opt, i) => {
+                const div = document.createElement("div");
+                div.className = "option";
+                if(userAnswers[index] === i) div.classList.add("selected");
+                
+                div.innerHTML = `<input type="radio" name="option" ${userAnswers[index] === i ? 'checked' : ''}> ${opt}`;
+                div.onclick = () => selectOption(i, div);
+                optsContainer.appendChild(div);
+            });
+            updatePaletteUI();
+        }
+
+        function selectOption(optIndex, divElement) {
+            userAnswers[currentQIndex] = optIndex;
+            document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+            divElement.classList.add("selected");
+            divElement.querySelector("input").checked = true;
+        }
+
+        function clearSelection() {
+            userAnswers[currentQIndex] = null;
+            loadQuestion(currentQIndex);
+            updatePaletteUI();
+        }
+
+        function saveAndNext() {
+            if (currentQIndex < quizData.length - 1) {
+                loadQuestion(currentQIndex + 1);
+            } else {
+                updatePaletteUI();
+                alert("This is the last question. Click 'Submit Test' on the right panel to finish.");
+            }
+        }
+
+        function renderPalette() {
+            const pal = document.getElementById("palette");
+            pal.innerHTML = "";
+            for (let i = 0; i < quizData.length; i++) {
+                const box = document.createElement("div");
+                box.className = "q-box";
+                box.id = "pbox-" + i;
+                box.innerText = i + 1;
+                box.onclick = () => loadQuestion(i);
+                pal.appendChild(box);
+            }
+        }
+
+        function updatePaletteUI() {
+            for (let i = 0; i < quizData.length; i++) {
+                const box = document.getElementById("pbox-" + i);
+                box.className = "q-box"; // reset
+                if (i === currentQIndex) box.classList.add("active");
+                
+                if (userAnswers[i] !== null) {
+                    box.classList.add("answered");
+                } else if (visited[i]) {
+                    box.classList.add("not-answered");
+                }
+            }
+        }
+
+        function manualSubmit() {
+            if(confirm("Are you sure you want to submit the test? You cannot change answers after submission.")) {
+                finishExam();
+            }
+        }
+
+        function autoSubmitTest() {
+            alert("Time is up! Your test will be auto-submitted.");
+            finishExam();
+        }
+
+        function finishExam() {
+            clearInterval(timerInterval);
+            document.getElementById("quiz-section").style.display = "none";
+            document.getElementById("review-section").style.display = "block";
+            generateReview();
+        }
+
+        function generateReview() {
+            let score = 0;
+            let attempted = 0;
+            const revContainer = document.getElementById("review-container");
+            revContainer.innerHTML = "";
+
+            quizData.forEach((q, index) => {
+                const userAns = userAnswers[index];
+                const isCorrect = (userAns === q.ans);
+                
+                if(userAns !== null) attempted++;
+                if(isCorrect) score++;
+
+                let optsHtml = "";
+                q.options.forEach((opt, oIndex) => {
+                    let cssClass = "rev-opt";
+                    let label = "";
+                    
+                    if (oIndex === q.ans) {
+                        cssClass += " correct";
+                        label = " ✔️ (Correct Answer)";
+                    } else if (oIndex === userAns) {
+                        cssClass += " wrong";
+                        label = " ❌ (Your Answer)";
+                    }
+
+                    optsHtml += `<div class="${cssClass}">${opt} ${label}</div>`;
+                });
+
+                let qTextFormat = q.q.replace(/\n/g, '<br>');
+                const qBlock = `
+                    <div class="review-q-block">
+                        <div class="review-q-header">${qTextFormat}</div>
+                        <div class="review-options">${optsHtml}</div>
+                        <div class="explanation"><b>Explanation:</b> ${q.exp}</div>
+                    </div>
+                `;
+                revContainer.innerHTML += qBlock;
+            });
+
+            document.getElementById("final-score").innerText = score;
+            
+            const accuracy = attempted > 0 ? Math.round((score/attempted)*100) : 0;
+            document.getElementById("score-details").innerHTML = 
+                `<span style="color:#555;">Attempted:</span> ${attempted} &nbsp;&nbsp;|&nbsp;&nbsp; 
+                 <span style="color:#2e7d32;">Correct:</span> ${score} &nbsp;&nbsp;|&nbsp;&nbsp; 
+                 <span style="color:#c62828;">Incorrect:</span> ${attempted - score} &nbsp;&nbsp;|&nbsp;&nbsp;
+                 <span style="color:#1565c0;">Accuracy:</span> ${accuracy}%`;
+                 
+            window.scrollTo(0, 0);
+        }
+    </script>
+
+    <style>
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</body>
+</html>
